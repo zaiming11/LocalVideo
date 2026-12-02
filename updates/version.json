@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "publishedAt": "2026-11-13T07:14:16.763Z",
+  "publishedAt": "2026-12-02T06:57:59.176Z",
   "platforms": {
     "windows": {
-      "version": "1.1.0-alpha.9",
-      "file": "LocalVideo-1.1.0-alpha.9-Windows-x64-Setup.exe",
-      "size": 162913060,
-      "sha256": "257d970d62b6474420c9a48ac7d48ee44b872246c50929efbee24f55ba6a9ef4",
-      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.1.0-alpha.9-Windows-x64-Setup.exe",
-      "notes": "新增三端下载二维码；媒体库搜索框直接显示；网页版支持本地 TVBox 配置文件夹。默认使用 Netlify 更新，可切换 GitHub。"
+      "version": "1.1.0-alpha.10",
+      "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe",
+      "size": 162910126,
+      "sha256": "3c493512f2360b244edb2602b8b7d4a8efafcee92f89cd77338d4c1f08e49929",
+      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe",
+      "notes": "默认使用 HTML5 播放器自带的操作栏；无法解码时可切换至 LibVLC。"
     },
     "android": {
-      "version": "1.0.9",
-      "file": "LocalVideo-1.0.9-Android.apk",
-      "size": 47183249,
-      "sha256": "8faf942ad3ced88e677e0c3ebae16b0b46058c4cd5a6f7eb7966758894eacb43",
-      "versionCode": 109,
-      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.0.9-Android.apk",
-      "notes": "新增三端下载二维码，支持放大和复制链接；媒体库搜索框直接显示；沿用原包名及签名，可覆盖安装。"
+      "version": "1.0.10",
+      "file": "LocalVideo-1.0.10-Android.apk",
+      "size": 47182173,
+      "sha256": "cd7a6d6578a62209e18be2d97a2f671cbfa0fab9897db5ea351ac9aa972936eb",
+      "versionCode": 110,
+      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.0.10-Android.apk",
+      "notes": "沿用原有播放器操作栏和手势；提供 ARM64 安装包。"
     }
   }
 }

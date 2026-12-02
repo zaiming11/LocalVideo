@@ -2,48 +2,15 @@
 	<!-- ============================= H5 / Browser ============================= -->
 	<!-- #ifdef H5 -->
 	<view
-		ref="shellRef"
 		class="player-shell no-select"
-		:class="{ 'is-fullscreen': isFullscreen, 'is-idle': !showControls, 'is-fill': isFullscreen && state.settings.fullscreenFill }"
-		@click="onStageTap"
-		@mousemove="onPointerMove"
+		:class="{ 'is-fill': state.settings.fullscreenFill }"
 		@touchstart="pageBackSwipe.start"
 		@touchmove="pageBackSwipe.move"
 		@touchend="pageBackSwipe.end"
 		@touchcancel="pageBackSwipe.cancel"
 	>
-		<view class="player-ambient" :style="{ backgroundImage: current?.thumb ? `url('${current.thumb}')` : 'none' }" />
-		<view class="player-ambient-mask" />
-		<view ref="videoHostRef" class="h5-video-host" v-html="videoMarkup" @touchstart.stop />
-
-		<view class="player-top-gradient" :class="{ 'is-visible': showControls }" />
-		<view class="player-bottom-gradient" :class="{ 'is-visible': showControls }" />
-
-		<!-- loading -->
-		<view v-if="loading && !errorMessage" class="player-loading">
-			<view class="loading-orbit"><view class="orbit-ring" /><AppIcon name="play" :size="18" color="#E8FF63" /></view>
-			<text class="loading-text">正在准备播放…</text>
-		</view>
-
-		<!-- error -->
-		<view v-if="errorMessage" class="player-error" @click.stop>
-			<view class="error-icon"><AppIcon name="film" :size="30" color="#FFC478" :stroke="1.4" /></view>
-			<text class="error-title">这个视频暂时无法播放</text>
-			<text class="error-text">{{ errorMessage }}</text>
-			<view class="error-actions">
-				<view class="primary-btn press" @click.stop="retryPlayback">
-					<AppIcon name="refresh" :size="14" color="#0A0D0A" />
-					<text>重试</text>
-				</view>
-				<view class="ghost-btn press" @click.stop="goBack">
-					<text>返回媒体库</text>
-				</view>
-			</view>
-			<text class="error-hint">请先确认视频文件仍然存在且地址可访问。浏览器对视频编码的支持也会因设备而异。</text>
-		</view>
-
 		<!-- top bar -->
-		<view class="player-topbar" :class="{ 'is-visible': showControls || !isFullscreen }">
+		<view class="player-topbar">
 			<view class="player-top-left">
 				<view class="player-icon-btn press" role="button" aria-label="返回上一页" @click.stop="goBack">
 					<AppIcon name="arrow-left" :size="21" color="#F5F7F2" />
@@ -62,9 +29,6 @@
 				</view>
 			</view>
 			<view class="player-top-right">
-				<view v-if="isFullscreen" class="fullscreen-fit-btn press" @click.stop="toggleFullscreenFill">
-					<text>{{ state.settings.fullscreenFill ? '适应屏幕' : '满屏观影' }}</text>
-				</view>
 				<view class="player-icon-btn press" @click.stop="showMoreSheet = true">
 					<AppIcon name="more" :size="20" color="#F5F7F2" />
 				</view>
@@ -75,191 +39,90 @@
 			</view>
 		</view>
 
-		<!-- center controls -->
-		<view class="center-controls" :class="{ 'is-visible': showControls }">
-			<view class="center-side press" @click.stop="seekBy(-10)">
-				<AppIcon name="rotate-ccw" :size="27" color="#FFFFFF" :stroke="1.5" />
-				<text class="center-side-label">10 秒</text>
-			</view>
-			<view class="center-play press" @click.stop="togglePlay">
-				<AppIcon :name="isPlaying ? 'pause' : 'play'" :size="34" :color="'#0A0D0A'" />
-			</view>
-			<view class="center-side press" @click.stop="seekBy(10)">
-				<AppIcon name="rotate-cw" :size="27" color="#FFFFFF" :stroke="1.5" />
-				<text class="center-side-label">10 秒</text>
-			</view>
-		</view>
+		<view class="h5-stage">
+			<view class="player-ambient" :style="{ backgroundImage: current?.thumb ? `url('${current.thumb}')` : 'none' }" />
+			<view class="player-ambient-mask" />
+			<view v-show="!usingDesktopVlc" class="h5-video-host" v-html="videoMarkup" @touchstart.stop />
 
-		<view v-if="seekFeedback" class="seek-feedback">
-			<AppIcon :name="seekFeedback > 0 ? 'rotate-cw' : 'rotate-ccw'" :size="14" color="#E8FF63" />
-			<text>{{ seekFeedback > 0 ? '+' : '' }}{{ seekFeedback }} 秒</text>
-		</view>
-
-		<view v-if="resumeHint" class="resume-hint">
-			<AppIcon name="clock" :size="13" color="#E8FF63" />
-			<text>{{ resumeHint }}</text>
-		</view>
-
-		<!-- next up countdown -->
-		<view v-if="showNextCard" class="up-next" @click.stop>
-			<view class="up-next-label">
-				<view class="live-dot" />
-				<text>即将自动播放</text>
-				<text class="up-next-count mono">{{ countdown }}</text>
+			<!-- loading -->
+			<view v-if="loading && !errorMessage" class="player-loading">
+				<view class="loading-orbit"><view class="orbit-ring" /><AppIcon name="play" :size="18" color="#E8FF63" /></view>
+				<text class="loading-text">正在准备播放…</text>
 			</view>
-			<view class="up-next-row">
-				<view class="up-next-thumb">
-					<image v-if="nextVideo?.thumb" :src="nextVideo.thumb" mode="aspectFill" />
-					<view v-else class="up-next-thumb-fallback"><AppIcon name="play" :size="14" color="#E8FF63" /></view>
-				</view>
-				<view class="up-next-copy">
-					<text class="up-next-title clamp-1">{{ nextVideo?.title }}</text>
-					<text class="up-next-meta">{{ nextVideo ? formatDuration(nextVideo.duration) : '' }} · 下一集</text>
-				</view>
-			</view>
-			<view class="up-next-actions">
-				<view class="up-next-cancel press" @click.stop="cancelNext">取消</view>
-				<view class="up-next-play press" @click.stop="playNext">立即播放</view>
-			</view>
-		</view>
 
-		<!-- end card -->
-		<view v-if="showEndCard" class="end-overlay" @click.stop>
-			<view class="end-card">
-				<view class="end-kicker">END OF SCREENING</view>
-				<text class="end-title">{{ nextVideo ? '本集播放结束' : '全部播放完毕' }}</text>
-				<text class="end-sub">{{ nextVideo ? `下一集：${nextVideo.title}` : '这是队列中的最后一个视频' }}</text>
-				<view class="end-actions">
-					<view v-if="nextVideo" class="primary-btn press" @click.stop="playNext">
-						<AppIcon name="play" :size="14" color="#0A0D0A" />
-						<text>播放下一集</text>
-					</view>
-					<view v-else class="primary-btn press" @click.stop="replayCurrent">
+			<!-- error -->
+			<view v-if="errorMessage" class="player-error" @click.stop>
+				<view class="error-icon"><AppIcon name="film" :size="30" color="#FFC478" :stroke="1.4" /></view>
+				<text class="error-title">这个视频暂时无法播放</text>
+				<text class="error-text">{{ errorMessage }}</text>
+				<view class="error-actions">
+					<view class="primary-btn press" @click.stop="retryPlayback">
 						<AppIcon name="refresh" :size="14" color="#0A0D0A" />
-						<text>重新播放</text>
-					</view>
-					<view class="ghost-btn press" @click.stop="replayCurrent">
-						<AppIcon name="rotate-ccw" :size="14" color="#E9EDE4" />
-						<text>重播本集</text>
+						<text>重试</text>
 					</view>
 					<view class="ghost-btn press" @click.stop="goBack">
 						<text>返回媒体库</text>
 					</view>
 				</view>
+				<text class="error-hint">请先确认视频文件仍然存在且地址可访问。浏览器对视频编码的支持也会因设备而异。</text>
 			</view>
-		</view>
 
-		<!-- bottom controls -->
-		<view class="player-bottombar" :class="{ 'is-visible': showControls }" @click.stop>
-			<view class="progress-row">
-				<text class="time-text mono">{{ formatDuration(displayTime) }}</text>
-				<view class="progress-slider-wrap">
-					<view class="buffer-track">
-						<view class="buffer-fill" :style="{ width: `${bufferedPercent}%` }" />
-					</view>
-					<slider
-						class="progress-slider"
-						:value="sliderValue"
-						:max="1000"
-						:min="0"
-						:block-size="12"
-						block-color="#E8FF63"
-						activeColor="#E8FF63"
-						backgroundColor="rgba(255,255,255,0.24)"
-						@changing="onSliderChanging"
-						@change="onSliderChange"
-					/>
+			<view v-if="resumeHint" class="resume-hint">
+				<AppIcon name="clock" :size="13" color="#E8FF63" />
+				<text>{{ resumeHint }}</text>
+			</view>
+
+			<!-- next up countdown -->
+			<view v-if="showNextCard" class="up-next" @click.stop>
+				<view class="up-next-label">
+					<view class="live-dot" />
+					<text>即将自动播放</text>
+					<text class="up-next-count mono">{{ countdown }}</text>
 				</view>
-				<text class="time-text time-text--right mono">-{{ formatDuration(remaining) }}</text>
+				<view class="up-next-row">
+					<view class="up-next-thumb">
+						<image v-if="nextVideo?.thumb" :src="nextVideo.thumb" mode="aspectFill" />
+						<view v-else class="up-next-thumb-fallback"><AppIcon name="play" :size="14" color="#E8FF63" /></view>
+					</view>
+					<view class="up-next-copy">
+						<text class="up-next-title clamp-1">{{ nextVideo?.title }}</text>
+						<text class="up-next-meta">{{ nextVideo ? formatDuration(nextVideo.duration) : '' }} · 下一集</text>
+					</view>
+				</view>
+				<view class="up-next-actions">
+					<view class="up-next-cancel press" @click.stop="cancelNext">取消</view>
+					<view class="up-next-play press" @click.stop="playNext">立即播放</view>
+				</view>
 			</view>
 
-			<view class="control-row">
-				<view class="control-left">
-					<view class="control-btn press" @click.stop="seekBy(-10)">
-						<AppIcon name="rotate-ccw" :size="19" color="#F5F7F2" />
-					</view>
-					<view class="control-btn control-btn--play press" @click.stop="togglePlay">
-						<AppIcon :name="isPlaying ? 'pause' : 'play'" :size="18" color="#0A0D0A" />
-					</view>
-					<view class="control-btn press" @click.stop="seekBy(10)">
-						<AppIcon name="rotate-cw" :size="19" color="#F5F7F2" />
-					</view>
-					<view class="volume-wrap">
-						<view class="control-btn press" @click.stop="toggleMute">
-							<AppIcon :name="muted || volume === 0 ? 'volume-x' : 'volume'" :size="19" color="#F5F7F2" />
+			<!-- end card -->
+			<view v-if="showEndCard" class="end-overlay" @click.stop>
+				<view class="end-card">
+					<view class="end-kicker">END OF SCREENING</view>
+					<text class="end-title">{{ nextVideo ? '本集播放结束' : '全部播放完毕' }}</text>
+					<text class="end-sub">{{ nextVideo ? `下一集：${nextVideo.title}` : '这是队列中的最后一个视频' }}</text>
+					<view class="end-actions">
+						<view v-if="nextVideo" class="primary-btn press" @click.stop="playNext">
+							<AppIcon name="play" :size="14" color="#0A0D0A" />
+							<text>播放下一集</text>
 						</view>
-						<view class="volume-slider">
-							<slider
-								:value="Math.round(volume * 100)"
-								:max="100"
-								:min="0"
-								:block-size="8"
-								block-color="#F5F7F2"
-								activeColor="#E8FF63"
-								backgroundColor="rgba(255,255,255,0.22)"
-								@changing="onVolumeChanging"
-								@change="onVolumeChange"
-							/>
+						<view v-else class="primary-btn press" @click.stop="replayCurrent">
+							<AppIcon name="refresh" :size="14" color="#0A0D0A" />
+							<text>重新播放</text>
+						</view>
+						<view class="ghost-btn press" @click.stop="replayCurrent">
+							<AppIcon name="rotate-ccw" :size="14" color="#E9EDE4" />
+							<text>重播本集</text>
+						</view>
+						<view class="ghost-btn press" @click.stop="goBack">
+							<text>返回媒体库</text>
 						</view>
 					</view>
-					<view class="control-pill press" @click.stop="showSpeed = !showSpeed">
-						<text class="mono">{{ rateLabel }}×</text>
-					</view>
-					<view class="control-pill control-pill--auto press" :class="{ 'is-off': !state.settings.autoNext }" @click.stop="toggleAutoNext">
-						<view class="auto-dot" />
-						<text>自动连播</text>
-					</view>
-				</view>
-
-				<view class="control-right">
-					<view class="control-btn press" @click.stop="switchToPrev">
-						<AppIcon name="prev" :size="18" color="#F5F7F2" />
-					</view>
-					<view class="control-btn press" @click.stop="switchToNext">
-						<AppIcon name="next" :size="18" color="#F5F7F2" />
-					</view>
-					<view class="control-btn press" @click.stop="showPlaylist = true">
-						<AppIcon name="playlist" :size="19" color="#F5F7F2" />
-					</view>
-					<view class="control-orientation-btn press" role="button" aria-label="横屏全屏" @click.stop="requestPlayerFullscreen('landscape')">
-						<AppIcon name="fullscreen" :size="17" color="#F5F7F2" /><text>横屏全屏</text>
-					</view>
-					<view class="control-orientation-btn press" role="button" aria-label="竖屏全屏" @click.stop="requestPlayerFullscreen('portrait')">
-						<AppIcon name="fullscreen" :size="17" color="#F5F7F2" /><text>竖屏全屏</text>
-					</view>
-					<view v-if="isFullscreen" class="control-btn press" role="button" aria-label="退出全屏" @click.stop="toggleFullscreen">
-						<AppIcon name="fullscreen-exit" :size="19" color="#F5F7F2" />
-					</view>
 				</view>
 			</view>
 
-			<view class="keyboard-hint">
-				<text>空格 播放/暂停</text>
-				<view class="dot" />
-				<text>← → 快退/快进</text>
-				<view class="dot" />
-				<text>F 全屏</text>
-				<view class="dot" />
-				<text>N 下一集</text>
-			</view>
 		</view>
 
-		<view v-if="showSpeed" class="speed-popover" @click.stop>
-			<text class="speed-title">播放速度</text>
-			<view class="speed-options">
-				<view
-					v-for="item in rateOptions"
-					:key="item"
-					class="speed-option press"
-					:class="{ 'is-active': rate === item }"
-					@click.stop="setRate(item)"
-				>
-					{{ item }}×
-				</view>
-			</view>
-		</view>
-
-		<!-- playlist drawer -->
 		<view v-if="showPlaylist" class="drawer-layer" @click.stop="showPlaylist = false">
 			<view class="playlist-drawer" @click.stop>
 				<view class="drawer-head">
@@ -318,6 +181,14 @@
 				<view class="detail-row"><text>最近播放</text><text class="detail-value">{{ current?.addedAt ? formatDate(current.addedAt) : '刚刚' }}</text></view>
 			</view>
 			<view class="details-actions">
+				<view class="ghost-btn press" @click="toggleAutoNext">
+					<text>{{ state.settings.autoNext ? '关闭自动连播' : '开启自动连播' }}</text>
+				</view>
+				<view v-if="prevVideo" class="ghost-btn press" @click="showMoreSheet = false; switchToPrev()"><text>上一集</text></view>
+				<view v-if="nextVideo" class="ghost-btn press" @click="showMoreSheet = false; switchToNext()"><text>下一集</text></view>
+				<view v-if="canUseDesktopVlc && !usingDesktopVlc && activeH5Source?.url" class="ghost-btn press" @click="useDesktopVlc()">
+					<text>使用 LibVLC 播放</text>
+				</view>
 				<view class="ghost-btn press" @click="showMoreSheet = false; showPlaylist = true">
 					<AppIcon name="playlist" :size="14" color="#E9EDE4" />
 					<text>查看队列</text>
@@ -619,12 +490,11 @@ initStore()
 const { sortedVideos } = useVideoStore()
 const isH5 = detectH5()
 const isApp = detectApp()
-const isDesktopVlc = typeof window !== 'undefined' && !!window.localVideoDesktop?.vlcOpen
+const canUseDesktopVlc = typeof window !== 'undefined' && !!window.localVideoDesktop?.vlcOpen
 const appPlayerRef = ref(null)
 
-const videoMarkup = '<video id="h5-video" class="h5-video" playsinline webkit-playsinline preload="metadata"></video>'
-const shellRef = ref(null)
-const videoHostRef = ref(null)
+const videoMarkup = '<video id="h5-video" class="h5-video" controls playsinline webkit-playsinline preload="metadata"></video>'
+const usingDesktopVlc = ref(false)
 const currentId = ref('')
 const current = computed(() => getVideoById(currentId.value))
 const isLiveVideo = computed(() => current.value?.source === 'tvbox' && current.value?.online?.site === null)
@@ -649,12 +519,10 @@ const isPlaying = ref(false)
 const appPlaying = ref(false)
 const position = ref(0)
 const duration = ref(0)
-const buffered = ref(0)
-const volume = ref(Number(state.settings.volume) || 1)
+const volume = ref(Number(state.settings.volume ?? 1))
 const muted = ref(!!state.settings.muted)
 const rate = ref(Number(state.settings.defaultRate) || 1)
 const loading = ref(true)
-const showControls = ref(true)
 const isFullscreen = ref(false)
 const appFullscreen = ref(false)
 const fullscreenDirection = ref('landscape')
@@ -682,21 +550,20 @@ const countdown = ref(5)
 const errorMessage = ref('')
 const appVideoError = ref(false)
 const resumeHint = ref('')
-const seekFeedback = ref(0)
 const isSeeking = ref(false)
 const seekPreview = ref(0)
 const rateOptions = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
 let videoEl = null
+let h5Video = null
+const activeH5Source = ref(null)
+let triedHls = false
 let sourceRevision = 0
 let hlsPlayer = null
-let onlineH5Source = null
 let sourceChanging = false
 let appContext = null
-let hideTimer = null
 let countdownTimer = null
 let resumeTimer = null
-let seekFeedbackTimer = null
 let lastSaveAt = 0
 let lastAppUiUpdateAt = 0
 let appPlaybackPosition = null
@@ -714,15 +581,10 @@ const rateLabel = computed(() => {
 	return value.toFixed(2).replace(/\.?0+$/, '')
 })
 const displayTime = computed(() => (isSeeking.value ? seekPreview.value : position.value))
-const remaining = computed(() => Math.max(0, (duration.value || 0) - displayTime.value))
 const sliderValue = computed(() => {
 	const total = duration.value || 0
 	if (!total) return 0
 	return Math.round(clamp(displayTime.value / total, 0, 1) * 1000)
-})
-const bufferedPercent = computed(() => {
-	const total = duration.value || 0
-	return total ? clamp((buffered.value / total) * 100, 0, 100) : 0
 })
 const appProgressPercent = computed(() => {
 	const total = duration.value || 0
@@ -737,18 +599,11 @@ onLoad((options = {}) => {
 onMounted(() => {
 	// #ifdef H5
 	nextTick(() => {
-		videoEl = isDesktopVlc ? createDesktopVlc({ title: () => current.value?.title, fill: () => state.settings.fullscreenFill, onNext: switchToNext, onPrevious: switchToPrev, onBack: goBack, onSelect: switchTo, queue: () => queueVideos.value.map(item=>({id:item.id,title:item.title})), currentId: () => currentId.value, isLive: () => isLiveVideo.value, onFitChange: value => setSetting('fullscreenFill', value), onRateChange: value => { rate.value = value } }) : document.getElementById('h5-video')
-		if (!videoEl) {
-			setTimeout(() => {
-				videoEl = document.getElementById('h5-video')
-				if (videoEl) {
-					bindH5Video()
-					loadCurrentH5()
-				}
-			}, 80)
-			return
-		}
-		bindH5Video()
+		h5Video = document.getElementById('h5-video')
+		if (!h5Video) return
+		h5Video.addEventListener('webkitbeginfullscreen', onNativeFullscreenEnter)
+		h5Video.addEventListener('webkitendfullscreen', onFullscreenChange)
+		useH5Player(h5Video)
 		loadCurrentH5()
 	})
 	window.addEventListener('keydown', onKeydown)
@@ -831,7 +686,6 @@ watch(fullscreenDirection, () => {
 	if (appFullscreen.value && !appScreenLocked.value) {
 		try { applyAppFullscreenOrientation() } catch { showToast('暂时无法切换屏幕方向') }
 	}
-	if (isFullscreen.value) applyBrowserFullscreenOrientation()
 }, { flush: 'post' })
 
 watch([showMoreSheet, showEndCard], ([more, ended]) => {
@@ -874,19 +728,66 @@ function initPlayback(requestedId) {
 
 /* ---------------------------------- H5 ---------------------------------- */
 
-function bindH5Video() {
-	if (!videoEl) return
-	videoEl.addEventListener('loadedmetadata', onH5LoadedMetadata)
-	videoEl.addEventListener('timeupdate', onH5TimeUpdate)
-	videoEl.addEventListener('play', onH5Play)
-	videoEl.addEventListener('pause', onH5Pause)
-	videoEl.addEventListener('waiting', onH5Waiting)
-	videoEl.addEventListener('playing', onH5Playing)
-	videoEl.addEventListener('canplay', onH5CanPlay)
-	videoEl.addEventListener('ended', onH5Ended)
-	videoEl.addEventListener('error', onH5Error)
-	videoEl.addEventListener('progress', onH5Progress)
-	videoEl.addEventListener('volumechange', onH5VolumeChange)
+const h5Events = {
+	loadedmetadata: onH5LoadedMetadata, timeupdate: onH5TimeUpdate, play: onH5Play,
+	pause: onH5Pause, waiting: onH5Waiting, playing: onH5Playing, canplay: onH5CanPlay,
+	ended: onH5Ended, error: onH5Error, volumechange: onH5VolumeChange, ratechange: onH5RateChange
+}
+
+function useH5Player(player) {
+	if (videoEl === player) return
+	if (videoEl) {
+		for (const [event, handler] of Object.entries(h5Events)) videoEl.removeEventListener(event, handler)
+		videoEl.pause()
+		videoEl.release?.()
+	}
+	videoEl = player
+	usingDesktopVlc.value = !!player?.isLibVLC
+	if (player) for (const [event, handler] of Object.entries(h5Events)) player.addEventListener(event, handler)
+}
+
+async function useDesktopVlc(ticket = sourceRevision) {
+	// #ifdef H5
+	if (!canUseDesktopVlc || usingDesktopVlc.value || !activeH5Source.value?.url || ticket !== sourceRevision) return false
+	const source = activeH5Source.value.url
+	const resumeAt = h5Video.currentTime || pendingSeek
+	showMoreSheet.value = false
+	loading.value = true
+	errorMessage.value = ''
+	sourceChanging = true
+	const player = createDesktopVlc({
+		title: () => current.value?.title, fill: () => state.settings.fullscreenFill,
+		onNext: switchToNext, onPrevious: switchToPrev, onBack: goBack, onSelect: switchTo,
+		queue: () => queueVideos.value.map(({ id, title }) => ({ id, title })),
+		currentId: () => currentId.value, isLive: () => isLiveVideo.value,
+		onFitChange: value => setSetting('fullscreenFill', value), onRateChange: value => { rate.value = value }
+	})
+	useH5Player(player)
+	hlsPlayer?.destroy(); hlsPlayer = null
+	h5Video.removeAttribute('src')
+	h5Video.load()
+	if (document.fullscreenElement === h5Video) {
+		try { await document.exitFullscreen() } catch { /* fullscreen already closed */ }
+	}
+	if (ticket !== sourceRevision || videoEl !== player) return true
+	pendingSeek = resumeAt
+	player.volume = volume.value
+	player.muted = muted.value
+	player.playbackRate = rate.value
+	player.src = source
+	player.load()
+	player.play().catch(() => {})
+	return true
+	// #endif
+}
+
+async function failH5Playback(ticket, message, tryVlc = true) {
+	if (ticket !== sourceRevision) return
+	if (tryVlc && await useDesktopVlc(ticket)) return
+	if (ticket !== sourceRevision) return
+	loading.value = false
+	isPlaying.value = false
+	errorMessage.value = message
 }
 
 async function prepareOnlineApp() {
@@ -900,25 +801,33 @@ async function prepareOnlineApp() {
 }
 
 async function attachHls(source, ticket) {
+	triedHls = true
 	const Hls = await loadHls()
-	if (ticket !== sourceRevision || !videoEl) return
+	if (ticket !== sourceRevision || videoEl !== h5Video) return
 	if (!Hls?.isSupported()) throw new Error('当前浏览器不支持此 HLS 播放方式')
 	hlsPlayer = new Hls({ maxBufferLength: 30, backBufferLength: 30 })
 	hlsPlayer.on(Hls.Events.ERROR, (_event, data) => {
-		if (data.fatal && ticket === sourceRevision) { loading.value = false; errorMessage.value = data.type === 'networkError' ? '播放列表或视频分片无法读取，请重试或切换线路。' : '当前设备无法解码此线路的视频。' }
+		if (!data.fatal || ticket !== sourceRevision || usingDesktopVlc.value) return
+		failH5Playback(ticket, data.type === 'networkError' ? '播放列表或视频分片无法读取，请重试或切换线路。' : '当前设备无法解码此线路的视频。')
 	})
-	hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => { if (ticket === sourceRevision) videoEl?.play().catch(() => { loading.value = false; showControls.value = true }) })
+	hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+		if (ticket !== sourceRevision || videoEl !== h5Video) return
+		h5Video.play().catch(() => { if (ticket === sourceRevision && videoEl === h5Video) loading.value = false })
+	})
 	hlsPlayer.loadSource(source.url)
 	hlsPlayer.attachMedia(videoEl)
 }
 
 async function loadCurrentH5() {
-	if (!isH5 || !videoEl) return
+	if (!isH5 || !h5Video) return
 	const video = current.value
 	if (!video) return
 	const ticket = ++sourceRevision
 	sourceChanging = true
-	hlsPlayer?.destroy(); hlsPlayer = null; onlineH5Source = null
+	activeH5Source.value = null
+	triedHls = false
+	useH5Player(h5Video)
+	hlsPlayer?.destroy(); hlsPlayer = null
 	videoEl.pause()
 	videoEl.removeAttribute('src')
 	clearNextCountdown()
@@ -928,8 +837,6 @@ async function loadCurrentH5() {
 	loading.value = true
 	position.value = 0
 	duration.value = Number(video.duration) || 0
-	buffered.value = 0
-	seekFeedback.value = 0
 	const saved = getResumePosition(video)
 	pendingSeek = saved
 	videoEl.poster = video.thumb || ''
@@ -940,14 +847,14 @@ async function loadCurrentH5() {
 			return
 		}
 		if (ticket !== sourceRevision || !videoEl) return
-		onlineH5Source = source
 	}
+	activeH5Source.value = source
 	videoEl.volume = clamp(volume.value, 0, 1)
 	videoEl.muted = muted.value
 	videoEl.playbackRate = rate.value
 	markPlayed(video)
 	if (source.hls && !videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-		try { await attachHls(source, ticket) } catch (error) { if (ticket === sourceRevision) { errorMessage.value = error.message; loading.value = false } }
+		try { await attachHls(source, ticket) } catch (error) { failH5Playback(ticket, error.message) }
 		return
 	}
 	videoEl.src = source.url
@@ -955,13 +862,11 @@ async function loadCurrentH5() {
 	const playPromise = videoEl.play()
 	if (playPromise && typeof playPromise.catch === 'function') {
 		playPromise.catch(() => {
-			if (ticket !== sourceRevision) return
+			if (ticket !== sourceRevision || videoEl !== h5Video) return
 			isPlaying.value = false
 			loading.value = false
-			showControls.value = true
 		})
 	}
-	scheduleHide()
 }
 
 function onH5LoadedMetadata() {
@@ -995,14 +900,14 @@ function onH5TimeUpdate() {
 function onH5Play() {
 	isPlaying.value = true
 	loading.value = false
-	showControls.value = true
-	scheduleHide()
+	if (showEndCard.value || showNextCard.value) {
+		clearNextCountdown()
+		showEndCard.value = false
+	}
 }
 
 function onH5Pause() {
 	isPlaying.value = false
-	showControls.value = true
-	clearTimeout(hideTimer)
 	if (!sourceChanging) saveCurrentProgress()
 }
 
@@ -1021,7 +926,6 @@ function onH5CanPlay() {
 
 function onH5Ended() {
 	isPlaying.value = false
-	showControls.value = true
 	showEndCard.value = false
 	position.value = duration.value || position.value
 	saveCurrentProgress(true)
@@ -1035,37 +939,23 @@ function onH5Ended() {
 }
 
 function onH5Error() {
-	if (isDesktopVlc) {
-		loading.value = false; isPlaying.value = false
-		errorMessage.value = videoEl?.error?.message || 'LibVLC 无法播放此视频，请检查文件或播放地址。'
-		return
-	}
-	if (onlineH5Source && !hlsPlayer && videoEl?.error?.code === 4) {
-		const source = onlineH5Source; onlineH5Source = null
-		attachHls(source, sourceRevision).catch(error => { loading.value = false; errorMessage.value = error.message })
-		return
-	}
-	loading.value = false
-	isPlaying.value = false
+	if (!activeH5Source.value) return
+	const ticket = sourceRevision
 	const code = videoEl?.error?.code
-	if (code === 4) {
-		errorMessage.value = '视频源无法加载，可能是地址无法访问、文件已移动，或浏览器不支持此视频编码。'
-	} else if (code === 3) {
-		errorMessage.value = '视频解码失败，文件可能已损坏或使用了不支持的编码。'
-	} else if (code === 2) {
-		errorMessage.value = '视频读取中断，请检查网络或本地视频服务后重试。'
-	} else {
-		errorMessage.value = '无法读取这个视频文件，请检查文件是否仍然存在。'
+	if (usingDesktopVlc.value) {
+		failH5Playback(ticket, videoEl?.error?.message || 'LibVLC 无法播放此视频，请检查文件或播放地址。', false)
+		return
 	}
-}
-
-function onH5Progress() {
-	if (!videoEl) return
-	try {
-		if (videoEl.buffered.length) {
-			buffered.value = videoEl.buffered.end(videoEl.buffered.length - 1)
-		}
-	} catch (e) { /* noop */ }
+	if (current.value?.source === 'tvbox' && !triedHls && code === 4) {
+		attachHls(activeH5Source.value, ticket).catch(error => failH5Playback(ticket, error.message))
+		return
+	}
+	const messages = {
+		2: '视频读取中断，请检查网络或本地视频服务后重试。',
+		3: '视频解码失败，文件可能已损坏或使用了不支持的编码。',
+		4: '视频源无法加载，可能是地址无法访问、文件已移动，或播放器不支持此视频编码。'
+	}
+	failH5Playback(ticket, messages[code] || '无法读取这个视频文件，请检查文件是否仍然存在。', code === 3 || code === 4)
 }
 
 function onH5VolumeChange() {
@@ -1076,8 +966,8 @@ function onH5VolumeChange() {
 	state.settings.muted = videoEl.muted
 }
 
-function onH5EndedResume() {
-	// reserved for future autoplay policies
+function onH5RateChange() {
+	if (videoEl) rate.value = videoEl.playbackRate
 }
 
 /* --------------------------------- common -------------------------------- */
@@ -1107,15 +997,6 @@ function showResumeHint(seconds) {
 		resumeHint.value = ''
 		resumeTimer = null
 	}, 3600)
-}
-
-function showSeekFeedback(seconds) {
-	seekFeedback.value = seconds
-	if (seekFeedbackTimer) clearTimeout(seekFeedbackTimer)
-	seekFeedbackTimer = setTimeout(() => {
-		seekFeedback.value = 0
-		seekFeedbackTimer = null
-	}, 700)
 }
 
 function togglePlay() {
@@ -1152,8 +1033,6 @@ function seekBy(seconds) {
 		const total = videoEl.duration || duration.value || 0
 		if (!total) return
 		videoEl.currentTime = clamp(videoEl.currentTime + seconds, 0, Math.max(0, total - 0.15))
-		showSeekFeedback(seconds)
-		revealControls()
 		return
 	}
 	if (!appContext) return
@@ -1161,7 +1040,6 @@ function seekBy(seconds) {
 	if (!total) return
 	const target = clamp((appPlaybackPosition ?? position.value) + seconds, 0, Math.max(0, total - 0.5))
 	seekAppTo(target)
-	showSeekFeedback(seconds)
 }
 
 function seekAppTo(seconds) {
@@ -1198,22 +1076,6 @@ function onSliderChange(event) {
 	const target = percent * (duration.value || 0)
 	isSeeking.value = false
 	seekTo(target)
-}
-
-function onVolumeChanging(event) {
-	const value = clamp(Number(event.detail.value) / 100, 0, 1)
-	volume.value = value
-	if (videoEl) {
-		videoEl.volume = value
-		if (value > 0) videoEl.muted = false
-	}
-	muted.value = value === 0
-}
-
-function onVolumeChange(event) {
-	onVolumeChanging(event)
-	state.settings.volume = volume.value
-	state.settings.muted = muted.value
 }
 
 function toggleMute() {
@@ -1325,8 +1187,6 @@ function selectQueueItem(item) {
 	showPlaylist.value = false
 	if (item.id !== currentId.value) {
 		switchTo(item.id)
-	} else {
-		showControls.value = true
 	}
 }
 
@@ -1348,17 +1208,8 @@ function replayCurrent() {
 }
 
 function retryPlayback() {
-	errorMessage.value = ''
-	loading.value = true
-	if (isH5) {
-		if (current.value?.source === 'tvbox') { loadCurrentH5(); return }
-		if (videoEl) {
-			videoEl.load()
-			videoEl.play().catch(() => { loading.value = false })
-		}
-		return
-	}
-	retryAppPlayback()
+	if (isH5) loadCurrentH5()
+	else retryAppPlayback()
 }
 
 function requestAppFullscreen(direction = 'landscape') {
@@ -1401,7 +1252,7 @@ function exitAppFullscreen() {
 
 function toggleFullscreenFill() {
 	setSetting('fullscreenFill', !state.settings.fullscreenFill)
-	if (isDesktopVlc) videoEl?.fit(state.settings.fullscreenFill)
+	if (usingDesktopVlc.value) videoEl?.fit(state.settings.fullscreenFill)
 	if (isApp) refreshAppControls()
 }
 
@@ -1527,59 +1378,18 @@ function openSystemPlayer() {
 }
 
 function toggleFullscreen() {
-	// #ifdef H5
-	if (isDesktopVlc) { videoEl?.fullscreen(false); return }
-	if (document.fullscreenElement) document.exitFullscreen?.()
-	else requestPlayerFullscreen(fullscreenDirection.value)
-	// #endif
-	// #ifdef APP-PLUS
-	requestAppFullscreen(fullscreenDirection.value)
-	// #endif
+	if (usingDesktopVlc.value) return
+	if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
+	else if (h5Video?.requestFullscreen) h5Video.requestFullscreen().catch(() => showToast('当前浏览器不允许进入全屏'))
+	else h5Video?.webkitEnterFullscreen?.()
 }
 
-function requestPlayerFullscreen(direction = 'landscape') {
-	showMoreSheet.value = false
-	// #ifdef H5
-	if (isDesktopVlc) { videoEl?.fullscreen(true, direction); return }
-	fullscreenDirection.value = direction === 'portrait' ? 'portrait' : 'landscape'
-	if (document.fullscreenElement) { applyBrowserFullscreenOrientation(); return }
-	const element = shellRef.value?.$el || shellRef.value
-	if (!document.fullscreenElement) {
-		const request = element?.requestFullscreen || element?.webkitRequestFullscreen
-		if (request) {
-			Promise.resolve(request.call(element)).then(() => {
-				applyBrowserFullscreenOrientation()
-			}).catch(() => {
-				showToast('当前浏览器不允许进入全屏')
-			})
-		} else if (videoEl?.webkitEnterFullscreen) {
-			videoEl.webkitEnterFullscreen()
-		} else {
-			showToast('当前浏览器不支持全屏')
-		}
-	}
-	// #endif
-	// #ifdef APP-PLUS
-	requestAppFullscreen(direction)
-	// #endif
-}
-
-function applyBrowserFullscreenOrientation() {
-	// #ifdef H5
-	if (!document.fullscreenElement) return
-	try { screen.orientation?.lock?.(fullscreenDirection.value)?.catch(() => {}) } catch { /* orientation locking depends on browser support */ }
-	// #endif
+function onNativeFullscreenEnter() {
+	isFullscreen.value = true
 }
 
 function onFullscreenChange() {
-	// #ifdef H5
-	isFullscreen.value = !!document.fullscreenElement
-	if (!isFullscreen.value) { try { screen.orientation?.unlock?.() } catch { /* already unlocked */ } }
-	// #endif
-	if (isFullscreen.value) {
-		showControls.value = true
-		scheduleHide()
-	}
+	isFullscreen.value = document.fullscreenElement === h5Video
 }
 
 function onVisibilityChange() {
@@ -1594,41 +1404,11 @@ function onBeforeUnload() {
 	saveState({ immediate: true })
 }
 
-function revealControls() {
-	showControls.value = true
-	scheduleHide()
-}
-
-function scheduleHide() {
-	clearTimeout(hideTimer)
-	if (!isPlaying.value) return
-	hideTimer = setTimeout(() => {
-		if (isPlaying.value && !showPlaylist.value && !showSpeed.value && !showEndCard.value && !showNextCard.value) {
-			showControls.value = false
-			showSpeed.value = false
-		}
-	}, 2800)
-}
-
-function onStageTap() {
-	if (loading.value || errorMessage.value) return
-	if (showControls.value && isPlaying.value) {
-		showControls.value = false
-		showSpeed.value = false
-	} else {
-		showControls.value = true
-		scheduleHide()
-	}
-}
-
-function onPointerMove() {
-	if (isH5) revealControls()
-}
-
 function onKeydown(event) {
 	// #ifdef H5
 	const target = event.target
-	if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+	if (event.defaultPrevented || isFullscreen.value || event.composedPath?.().includes(h5Video)) return
+	if (target?.closest?.('input, textarea, select, button, [role="button"], [contenteditable]')) return
 	const code = event.code || event.key
 	if (code === 'Space' || code === 'KeyK') {
 		event.preventDefault()
@@ -1774,37 +1554,24 @@ function cleanup() {
 			plus.screen.lockOrientation('portrait-primary')
 		} catch (error) { /* the native view may already have closed */ }
 	}
-	clearTimeout(hideTimer)
 	clearTimeout(countdownTimer)
 	clearTimeout(resumeTimer)
-	clearTimeout(seekFeedbackTimer)
 	// #ifdef H5
-	videoEl?.release?.()
-	try { screen.orientation?.unlock?.() } catch { /* release the direction when leaving this player */ }
+	activeH5Source.value = null
+	useH5Player(null)
+	h5Video?.removeEventListener('webkitbeginfullscreen', onNativeFullscreenEnter)
+	h5Video?.removeEventListener('webkitendfullscreen', onFullscreenChange)
+	h5Video = null
 	window.removeEventListener('keydown', onKeydown)
 	document.removeEventListener('fullscreenchange', onFullscreenChange)
 	document.removeEventListener('visibilitychange', onVisibilityChange)
 	window.removeEventListener('beforeunload', onBeforeUnload)
-	if (videoEl) {
-		videoEl.removeEventListener('loadedmetadata', onH5LoadedMetadata)
-		videoEl.removeEventListener('timeupdate', onH5TimeUpdate)
-		videoEl.removeEventListener('play', onH5Play)
-		videoEl.removeEventListener('pause', onH5Pause)
-		videoEl.removeEventListener('waiting', onH5Waiting)
-		videoEl.removeEventListener('playing', onH5Playing)
-		videoEl.removeEventListener('canplay', onH5CanPlay)
-		videoEl.removeEventListener('ended', onH5Ended)
-		videoEl.removeEventListener('error', onH5Error)
-		videoEl.removeEventListener('progress', onH5Progress)
-		videoEl.removeEventListener('volumechange', onH5VolumeChange)
-	}
 	// #endif
 }
 
 </script>
 
 <style scoped>
-.control-orientation-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:42px;padding:3px 5px;color:#f5f7f2;font-size:9px;white-space:nowrap}
 /* ============================== shared ============================== */
 .primary-btn {
 	display: inline-flex;
@@ -1874,9 +1641,11 @@ function cleanup() {
 	height: 100vh;
 	background: #000;
 	overflow: hidden;
-	cursor: default;
+	display: flex;
+	flex-direction: column;
 }
 
+.h5-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .player-ambient {
 	position: absolute;
 	inset: -60px;
@@ -1908,35 +1677,7 @@ function cleanup() {
 	object-fit: contain;
 	background: transparent;
 }
-.player-shell.is-fill .h5-video-host :deep(video) { object-fit: fill; }
-.fullscreen-fit-btn { padding: 8px 13px; border-radius: 18px; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 12px; cursor: pointer; }
-
-.player-top-gradient {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	height: 168px;
-	z-index: 2;
-	background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), transparent);
-	opacity: 0;
-	transition: opacity 0.3s ease;
-	pointer-events: none;
-}
-.player-bottom-gradient {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	height: 230px;
-	z-index: 2;
-	background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.24) 58%, transparent);
-	opacity: 0;
-	transition: opacity 0.3s ease;
-	pointer-events: none;
-}
-.player-top-gradient.is-visible,
-.player-bottom-gradient.is-visible { opacity: 1; }
+.player-shell.is-fill .h5-video-host :deep(video:fullscreen) { object-fit: fill; }
 
 .player-loading {
 	position: absolute;
@@ -1973,22 +1714,16 @@ function cleanup() {
 .error-hint { max-width: 460px; font-size: 10px; color: #5f675e; margin-top: 18px; line-height: 1.6; }
 
 .player-topbar {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
+	position: relative;
 	z-index: 20;
 	display: flex;
-	align-items: flex-start;
+	flex-shrink: 0;
+	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	padding: calc(var(--safe-top) + 14px) 22px 0;
-	opacity: 0;
-	transform: translateY(-6px);
-	pointer-events: none;
-	transition: opacity 0.26s ease, transform 0.26s ease;
+	padding: calc(var(--safe-top) + 10px) 22px 10px;
+	background: #0e110f;
 }
-.player-topbar.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .player-top-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .player-title-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .player-title { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
@@ -1998,66 +1733,6 @@ function cleanup() {
 .auto-label.is-off { color: #8b938a; }
 .player-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-.center-controls {
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	z-index: 18;
-	display: flex;
-	align-items: center;
-	gap: 28px;
-	transform: translate(-50%, -50%) scale(0.94);
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.22s ease, transform 0.22s ease;
-}
-.center-controls.is-visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
-.center-side {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	justify-content: center;
-	background: rgba(8, 10, 9, 0.34);
-	border: 1px solid rgba(255, 255, 255, 0.11);
-	backdrop-filter: blur(10px);
-}
-.center-side:hover { background: rgba(255, 255, 255, 0.12); }
-.center-side-label { font-size: 7.5px; color: rgba(255, 255, 255, 0.62); }
-.center-play {
-	width: 74px;
-	height: 74px;
-	border-radius: 50%;
-	background: var(--accent);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.36), 0 0 0 8px rgba(232, 255, 99, 0.075);
-}
-.center-play:hover { background: #f1ff8c; transform: scale(1.03); }
-
-.seek-feedback {
-	position: absolute;
-	left: 50%;
-	top: 38%;
-	z-index: 19;
-	transform: translateX(-50%);
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	padding: 7px 11px;
-	border-radius: 99px;
-	background: rgba(6, 9, 8, 0.62);
-	border: 1px solid rgba(232, 255, 99, 0.15);
-	color: var(--accent);
-	font-size: 10.5px;
-	font-weight: 750;
-	backdrop-filter: blur(12px);
-	animation: hint-in 0.18s ease;
-}
 .resume-hint {
 	position: absolute;
 	left: 50%;
@@ -2078,94 +1753,10 @@ function cleanup() {
 	animation: hint-in 0.22s ease;
 }
 
-.player-bottombar {
-	position: absolute;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 20;
-	padding: 0 24px calc(var(--safe-bottom) + 18px);
-	opacity: 0;
-	transform: translateY(8px);
-	pointer-events: none;
-	transition: opacity 0.26s ease, transform 0.26s ease;
-}
-.player-bottombar.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
-
-.progress-row { display: flex; align-items: center; gap: 11px; }
-.time-text { width: 48px; font-size: 10px; color: rgba(255, 255, 255, 0.72); font-weight: 600; }
-.time-text--right { text-align: right; }
-.progress-slider-wrap { position: relative; flex: 1; height: 28px; display: flex; align-items: center; }
-.buffer-track { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgba(255, 255, 255, 0.13); overflow: hidden; pointer-events: none; }
-.buffer-fill { height: 100%; background: rgba(255, 255, 255, 0.2); border-radius: 3px; }
-.progress-slider { width: 100%; margin: 0; position: relative; z-index: 2; }
-.progress-slider :deep(.uni-slider-container) { padding: 0; }
-.progress-slider :deep(.uni-slider-handle) { box-shadow: 0 0 0 4px rgba(232, 255, 99, 0.16); }
-.progress-slider :deep(.uni-slider-track) { height: 3px; border-radius: 3px; }
-
-.control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 1px; }
-.control-left, .control-right { display: flex; align-items: center; gap: 5px; }
-.control-btn {
-	width: 38px;
-	height: 38px;
-	border-radius: 10px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: background 0.18s ease;
-}
-.control-btn:hover { background: rgba(255, 255, 255, 0.09); }
-.control-btn--play { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); }
-.control-btn--play:hover { background: #f1ff8c; }
-.volume-wrap { display: flex; align-items: center; }
-.volume-slider { width: 66px; margin-left: -5px; }
-.volume-slider slider { width: 100%; }
-.volume-slider :deep(.uni-slider-container) { padding: 0; }
-.volume-slider :deep(.uni-slider-track) { height: 2px; }
-.control-pill {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 5px;
-	height: 27px;
-	padding: 0 9px;
-	border-radius: 7px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	background: rgba(255, 255, 255, 0.055);
-	font-size: 10px;
-	font-weight: 650;
-	color: rgba(255, 255, 255, 0.78);
-}
-.control-pill:hover { background: rgba(255, 255, 255, 0.1); }
-.control-pill--auto { color: var(--accent); border-color: rgba(232, 255, 99, 0.15); background: rgba(232, 255, 99, 0.055); }
-.control-pill--auto.is-off { color: #8b938a; border-color: rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.035); }
-.auto-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.keyboard-hint { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 7px; font-size: 8px; color: rgba(255, 255, 255, 0.28); letter-spacing: 0.02em; }
-.keyboard-hint .dot { width: 2px; height: 2px; background: rgba(255, 255, 255, 0.22); }
-
-.speed-popover {
-	position: absolute;
-	left: 84px;
-	bottom: 92px;
-	z-index: 25;
-	padding: 10px;
-	border-radius: 13px;
-	background: rgba(14, 17, 15, 0.94);
-	border: 1px solid rgba(255, 255, 255, 0.11);
-	box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
-	backdrop-filter: blur(22px);
-	animation: hint-in 0.18s ease;
-}
-.speed-title { display: block; font-size: 8px; letter-spacing: 0.16em; color: var(--muted); font-weight: 750; text-transform: uppercase; margin: 1px 4px 7px; }
-.speed-options { display: flex; gap: 4px; }
-.speed-option { min-width: 37px; height: 27px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #b0b7ad; font-weight: 650; }
-.speed-option:hover { background: rgba(255, 255, 255, 0.07); }
-.speed-option.is-active { background: var(--accent); color: #0a0d0a; }
-
 .up-next {
 	position: absolute;
 	right: 28px;
-	bottom: 142px;
+	bottom: 68px;
 	z-index: 24;
 	width: 292px;
 	padding: 13px;
@@ -2190,8 +1781,8 @@ function cleanup() {
 .up-next-play { height: 27px; padding: 0 11px; border-radius: 6px; display: flex; align-items: center; font-size: 10px; font-weight: 750; color: #0a0d0a; background: var(--accent); }
 
 /* end overlay */
-.end-overlay { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(3, 5, 4, 0.76); backdrop-filter: blur(10px); animation: fade-in 0.28s ease; padding: 24px; }
-.end-card { width: 100%; max-width: 460px; text-align: center; padding: 34px 26px; border-radius: 22px; background: rgba(17, 22, 19, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5); }
+.end-overlay { position: absolute; inset: 0 0 56px; pointer-events: none; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(3, 5, 4, 0.76); backdrop-filter: blur(10px); animation: fade-in 0.28s ease; padding: 24px; }
+.end-card { pointer-events: auto; width: 100%; max-width: 460px; text-align: center; padding: 34px 26px; border-radius: 22px; background: rgba(17, 22, 19, 0.9); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5); }
 .end-kicker { font-size: 8px; letter-spacing: 0.28em; color: var(--accent); font-weight: 750; }
 .end-title { display: block; font-size: 26px; font-weight: 900; letter-spacing: -0.04em; margin-top: 8px; }
 .end-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 7px; }
@@ -2315,33 +1906,16 @@ function cleanup() {
 /* ============================== responsive ============================== */
 @media (min-width: 900px) {
 	.player-topbar { padding-left: 32px; padding-right: 32px; }
-	.player-bottombar { padding-left: 34px; padding-right: 34px; }
 	.player-title { font-size: 18px; }
-	.center-controls { gap: 38px; }
-	.center-play { width: 84px; height: 84px; }
-	.up-next { right: 42px; bottom: 154px; }
-	.keyboard-hint { justify-content: flex-end; padding-right: 2px; }
+	.up-next { right: 42px; }
 }
 
 @media (max-width: 560px) {
 	.player-topbar { padding-left: 14px; padding-right: 14px; }
-	.player-bottombar { padding-left: 12px; padding-right: 12px; }
 	.player-title { font-size: 14px; }
 	.player-folder { display: none; }
 	.folder-dot { display: none; }
-	.volume-slider { display: none; }
-	.control-pill--auto { display: none; }
-	.keyboard-hint { display: none; }
-	.time-text { width: 40px; font-size: 9px; }
-	.center-controls { gap: 20px; }
-	.center-side { width: 46px; height: 46px; }
-	.center-play { width: 62px; height: 62px; }
-	.control-left, .control-right { gap: 1px; }
-	.control-btn { width: 34px; height: 34px; }
-	.control-btn--play { width: 38px; height: 38px; }
-	.control-pill { height: 24px; padding: 0 7px; font-size: 9px; }
-	.up-next { left: 12px; right: 12px; bottom: 132px; width: auto; }
-	.speed-popover { left: 12px; bottom: 88px; }
+	.up-next { left: 12px; right: 12px; width: auto; }
 	.end-card { padding: 28px 18px; }
 	.end-title { font-size: 23px; }
 	.player-error { padding: 20px; }

@@ -10,12 +10,12 @@
 
 | 平台 | GitHub 下载 | 加速镜像下载 | 版本 | 使用方式 |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 · 64 位 | [安装版 EXE](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.1.0-alpha.9-Windows-x64-Setup.exe) | [镜像下载 EXE](https://gh-proxy.com/https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.1.0-alpha.9-Windows-x64-Setup.exe) | 1.1.0-alpha.9 | 安装后从桌面或开始菜单打开 |
-| Android 6.0 及以上 · ARM64 | [Android APK](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.0.9-Android.apk) | [镜像下载 APK](https://gh-proxy.com/https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/LocalVideo-1.0.9-Android.apk) | 1.0.9 | 在手机上打开 APK 并安装 |
+| Windows 10/11 · 64 位 | [安装版 EXE](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe) | [镜像下载 EXE](https://gh-proxy.com/https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe) | 1.1.0-alpha.10 | 安装后从桌面或开始菜单打开 |
+| Android 6.0 及以上 · ARM64 | [Android APK](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.0.10-Android.apk) | [镜像下载 APK](https://gh-proxy.com/https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.0.10-Android.apk) | 1.0.10 | 在手机上打开 APK 并安装 |
 
-[查看全部版本与更新说明](https://github.com/zaiming11/LocalVideo/releases) · [下载 SHA-256 校验文件](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.9-android-1.0.9/SHA256SUMS.txt)
+[查看全部版本与更新说明](https://github.com/zaiming11/LocalVideo/releases) · [下载 SHA-256 校验文件](https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/SHA256SUMS.txt)
 
-GitHub 无法访问时，可使用上方 Netlify 下载。Windows 直接下载完整的 `LocalVideo.exe` 安装包，完成后双击安装。也可尝试上表的第三方镜像，同步可能延迟。Windows 当前为测试版，欢迎反馈使用问题。
+GitHub 无法访问时，可使用上方 Netlify 下载。Windows 直接下载完整的 `LocalVideo.exe` 安装包，完成后双击安装。Android 也可[下载带版本号的 APK](https://localcinema-zaiming11.netlify.app/updates/LocalVideo-1.0.10-Android.apk)。也可尝试上表的第三方镜像，同步可能延迟。Windows 当前为测试版，欢迎反馈使用问题。
 
 请下载上表中的应用文件。GitHub 自动生成的 **Source code (zip / tar.gz)** 是源码包，不能直接安装。
 
