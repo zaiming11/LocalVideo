@@ -1,8 +1,8 @@
 {
   "name": "local-video-desktop",
-  "productName": "本地影库",
-  "version": "1.1.0-alpha.10",
-  "description": "本地影库 Windows 桌面播放器",
+  "productName": "映序",
+  "version": "1.1.0-alpha.11",
+  "description": "映序 Windows 桌面播放器",
   "author": "LocalVideo",
   "private": true,
   "main": "main.cjs",
@@ -99,7 +99,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "本地影库",
+      "shortcutName": "映序",
       "deleteAppDataOnUninstall": false
     },
     "portable": {

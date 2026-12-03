@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "publishedAt": "2026-12-02T06:57:59.176Z",
+  "publishedAt": "2026-12-03T08:32:58.859Z",
   "platforms": {
     "windows": {
-      "version": "1.1.0-alpha.10",
-      "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe",
-      "size": 162910126,
-      "sha256": "3c493512f2360b244edb2602b8b7d4a8efafcee92f89cd77338d4c1f08e49929",
-      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe",
-      "notes": "默认使用 HTML5 播放器自带的操作栏；无法解码时可切换至 LibVLC。"
+      "version": "1.1.0-alpha.11",
+      "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe",
+      "size": 162910699,
+      "sha256": "c9a07b6798a77145f27698c6b3765fadae08667d075d1c4dedcaa115c1eb4816",
+      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.11-android-1.0.11/LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe",
+      "notes": "本地影库更名为「映序」，保留原媒体库与播放记录，并支持更新 TVBox 在线资源目录。"
     },
     "android": {
-      "version": "1.0.10",
-      "file": "LocalVideo-1.0.10-Android.apk",
-      "size": 47182173,
-      "sha256": "cd7a6d6578a62209e18be2d97a2f671cbfa0fab9897db5ea351ac9aa972936eb",
-      "versionCode": 110,
-      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.10-android-1.0.10/LocalVideo-1.0.10-Android.apk",
-      "notes": "沿用原有播放器操作栏和手势；提供 ARM64 安装包。"
+      "version": "1.0.11",
+      "file": "LocalVideo-1.0.11-Android.apk",
+      "size": 47182478,
+      "sha256": "11090355cf50c8a3190962065f26a4cd094209469f033b9155471ba234e50c9b",
+      "versionCode": 111,
+      "downloadUrl": "https://github.com/zaiming11/LocalVideo/releases/download/v1.1.0-alpha.11-android-1.0.11/LocalVideo-1.0.11-Android.apk",
+      "notes": "本地影库更名为「映序」，支持更新 TVBox 在线资源目录。"
     }
   }
 }

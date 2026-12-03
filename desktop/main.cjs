@@ -2,6 +2,7 @@ const startupEnteredAt = Date.now()
 const { app, BrowserWindow, protocol, ipcMain, dialog, session, Menu, shell, safeStorage } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
+const APP_NAME = require('./package.json').productName
 const { MediaLibrary, fileResponse, extensions, mimeTypes } = require('./media-library.cjs')
 const tvbox = require('./tvbox-network.cjs')
 const { AppUpdate } = require('./app-update.cjs')
@@ -10,17 +11,18 @@ const { LocalTVBoxFiles } = require('./tvbox-local-files.cjs')
 // Opt-in startup measurement uses its own profile and never opens the user's library.
 const measureStartup = process.argv.includes('--measure-startup') && process.env.LOCALVIDEO_STARTUP_REPORT && process.env.LOCALVIDEO_STARTUP_PROFILE
 const startupMarks = { mainEntered: startupEnteredAt }
-if (measureStartup) {
-  fs.mkdirSync(process.env.LOCALVIDEO_STARTUP_PROFILE, { recursive: true })
-  app.setPath('userData', process.env.LOCALVIDEO_STARTUP_PROFILE)
-}
+// Retain the existing library, Chromium storage, and update settings after the rename.
+const profilePath = measureStartup ? process.env.LOCALVIDEO_STARTUP_PROFILE : path.join(app.getPath('appData'), '本地影库')
+fs.mkdirSync(profilePath, { recursive: true })
+app.setPath('userData', profilePath)
+app.setPath('sessionData', profilePath)
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'localvideo', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
   { scheme: 'localmedia', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
   { scheme: 'tvboxmedia', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
 ])
-app.setName('本地影库')
+app.setName(APP_NAME)
 app.setAppUserModelId('com.localvideo.desktop')
 let mainWindow
 let appUpdater
@@ -121,7 +123,7 @@ else {
     Menu.setApplicationMenu(null)
     mainWindow = new BrowserWindow({
       width: 1280, height: 850, minWidth: 900, minHeight: 620,
-      title: '本地影库', backgroundColor: '#0A0D0A', show: false,
+      title: APP_NAME, backgroundColor: '#0A0D0A', show: false,
       icon: path.join(__dirname, 'assets/icon.ico'),
       webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
     })
@@ -142,7 +144,7 @@ else {
     mainWindow.on('closed', () => { vlcPlayer?.close(); mainWindow = null })
     mainWindow.on('close',event=>{ if(vlcPlayer && !vlcPlayer.closed){event.preventDefault();vlcPlayer.close().finally(()=>mainWindow?.close())} })
     mainWindow.loadURL('localvideo://app/')
-  }).catch((error) => { dialog.showErrorBox('本地影库启动失败', error.message); app.quit() })
+  }).catch((error) => { dialog.showErrorBox(`${APP_NAME}启动失败`, error.message); app.quit() })
 }
 app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => localTVBoxFiles?.close())

@@ -1,9 +1,9 @@
 {
-    "name" : "本地影库",
+    "name" : "映序",
     "appid" : "__UNI__8B2E700",
     "description" : "本地视频播放器",
-    "versionName" : "1.0.10",
-    "versionCode" : "110",
+    "versionName" : "1.0.11",
+    "versionCode" : "111",
     "transformPx" : false,
     "app-plus" : {
         "screenOrientation" : [ "portrait-primary" ],
@@ -65,7 +65,7 @@
         "usingComponents" : true
     },
     "h5" : {
-        "title" : "本地影库",
+        "title" : "映序",
         "router" : {
             "mode" : "hash"
         }

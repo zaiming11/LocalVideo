@@ -48,7 +48,7 @@ export async function checkForUpdates(automatic = false) {
     if (automatic && updateState.release) {
       const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : []
       if (pages[pages.length - 1]?.route?.includes('player')) uni.showToast({ title: '发现新版本，可到设置中更新', icon: 'none' })
-      else uni.showModal({ title: '发现新版本', content: `本地影库 ${result.release.version} 已发布，是否前往设置查看更新？`, confirmText: '查看更新', success: result => { if (result.confirm) uni.reLaunch({ url: '/pages/home/home?tab=settings' }) } })
+      else uni.showModal({ title: '发现新版本', content: `映序 ${result.release.version} 已发布，是否前往设置查看更新？`, confirmText: '查看更新', success: result => { if (result.confirm) uni.reLaunch({ url: '/pages/home/home?tab=settings' }) } })
     }
   } catch (error) { updateState.error = error.message || '检查更新失败'; if (!automatic) throw error }
   finally { updateState.phase = '' }

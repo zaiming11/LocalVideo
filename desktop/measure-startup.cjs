@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 
-const executable = path.resolve(process.argv[2] || path.join(__dirname, 'dist/win-unpacked/本地影库.exe'))
+const executable = path.resolve(process.argv[2] || path.join(__dirname, 'dist/win-unpacked', require('./package.json').productName + '.exe'))
 if (!fs.existsSync(executable)) throw new Error(`请先打包：${executable}`)
 const root = path.join(__dirname, '.startup-check', String(Date.now()))
 fs.mkdirSync(root, { recursive: true })

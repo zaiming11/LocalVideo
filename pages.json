@@ -27,7 +27,7 @@
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "white",
-		"navigationBarTitleText": "本地影库",
+		"navigationBarTitleText": "映序",
 		"navigationBarBackgroundColor": "#07080A",
 		"backgroundColor": "#07080A",
 		"backgroundTextStyle": "dark"

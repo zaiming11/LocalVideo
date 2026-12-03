@@ -1,49 +1,49 @@
 {
   "schemaVersion": 1,
-  "publishedAt": "2026-12-02T06:57:59.176Z",
+  "publishedAt": "2026-12-03T08:32:58.859Z",
   "platforms": {
     "windows": {
-      "version": "1.1.0-alpha.10",
-      "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe",
-      "size": 162910126,
-      "sha256": "3c493512f2360b244edb2602b8b7d4a8efafcee92f89cd77338d4c1f08e49929",
-      "notes": "默认使用 HTML5 播放器自带的操作栏；无法解码时可切换至 LibVLC。",
+      "version": "1.1.0-alpha.11",
+      "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe",
+      "size": 162910699,
+      "sha256": "c9a07b6798a77145f27698c6b3765fadae08667d075d1c4dedcaa115c1eb4816",
+      "notes": "本地影库更名为「映序」，保留原媒体库与播放记录，并支持更新 TVBox 在线资源目录。",
       "chunks": [
         {
-          "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe.part001",
+          "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe.part001",
           "size": 33554432,
-          "sha256": "277805de2545dba1a9b6599108fd92f37cd43af3e6b2ecb6453431840eb898c6"
+          "sha256": "e275f023baaa1dc954fbd2df8bf3f57f17f0c7dfbf752eba4cac49247cd5edb1"
         },
         {
-          "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe.part002",
+          "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe.part002",
           "size": 33554432,
-          "sha256": "94139f974bdce57a9cd9e1aa82895a367cf667bdee0ca23f3409d710f594a243"
+          "sha256": "134e178ea18c1a073816a369316a0f6a31070d9315f8c8ef75f59c6f13f1ab83"
         },
         {
-          "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe.part003",
+          "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe.part003",
           "size": 33554432,
-          "sha256": "e9524d0bf05a711a85c6b46abc3a069fb650c1676ef03bf280d072fc7128b083"
+          "sha256": "6c64d2ecf8aa8ba542096e294249d13413b54b026feb0e89069726709a0673a9"
         },
         {
-          "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe.part004",
+          "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe.part004",
           "size": 33554432,
-          "sha256": "950855e01b1f7ddd593357d9dc53abba3747d739d95c78f7583d59e7d13770d7"
+          "sha256": "ed4d986d282742b79db93ca75e45d2559e5ac8af80057867abb6a05ff60c8964"
         },
         {
-          "file": "LocalVideo-1.1.0-alpha.10-Windows-x64-Setup.exe.part005",
-          "size": 28692398,
-          "sha256": "01cd0b184426b60a73a4457dbfaaf31d493d7db3aef21ceb5bc125a16ac23d9e"
+          "file": "LocalVideo-1.1.0-alpha.11-Windows-x64-Setup.exe.part005",
+          "size": 28692971,
+          "sha256": "6f092b304194dd8d6e03f6c364e6cdcbce7a50c7b066b241fe58efcb0b16d235"
         }
       ]
     },
     "android": {
-      "version": "1.0.10",
-      "file": "LocalVideo-1.0.10-Android.apk",
-      "size": 47182173,
-      "sha256": "cd7a6d6578a62209e18be2d97a2f671cbfa0fab9897db5ea351ac9aa972936eb",
-      "versionCode": 110,
-      "downloadUrl": "https://localcinema-zaiming11.netlify.app/updates/LocalVideo-1.0.10-Android.apk",
-      "notes": "沿用原有播放器操作栏和手势；提供 ARM64 安装包。"
+      "version": "1.0.11",
+      "file": "LocalVideo-1.0.11-Android.apk",
+      "size": 47182478,
+      "sha256": "11090355cf50c8a3190962065f26a4cd094209469f033b9155471ba234e50c9b",
+      "versionCode": 111,
+      "downloadUrl": "https://localcinema-zaiming11.netlify.app/updates/LocalVideo-1.0.11-Android.apk",
+      "notes": "本地影库更名为「映序」，支持更新 TVBox 在线资源目录。"
     }
   }
 }

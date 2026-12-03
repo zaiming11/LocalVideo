@@ -119,7 +119,7 @@ class VlcPlayer {
     await this.ready
     if (this.closed) throw new Error('播放器已关闭')
     if (ticket !== this.openTicket) return false
-    this.generation = input.generation; this.title = String(input.title || '本地影库').slice(0,200); this.fill = !!input.fill
+    this.generation = input.generation; this.title = String(input.title || '映序').slice(0,200); this.fill = !!input.fill
     this.volume = Number.isFinite(input.volume) ? Math.max(0,Math.min(1,input.volume)) : 1
     this.rate = Number.isFinite(input.rate) ? Math.max(.25,Math.min(4,input.rate)) : 1
     this.muted = !!input.muted

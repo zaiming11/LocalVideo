@@ -89,7 +89,7 @@ async function main() {
   if (!release) {
     const notesFile = option('--notes-file')
     const body = notesFile ? fs.readFileSync(path.resolve(notesFile), 'utf8') : '应用更新：' + packages.filter(p => p.name !== 'version.json').map(p => p.name).join('、')
-    release = await api(apiBase + '/releases', { method: 'POST', json: { tag_name: tag, target_commitish: targetCommitish, name: '本地影库 ' + tag, body, draft: true, prerelease: false } })
+    release = await api(apiBase + '/releases', { method: 'POST', json: { tag_name: tag, target_commitish: targetCommitish, name: '映序 ' + tag, body, draft: true, prerelease: false } })
   }
   for (const asset of packages) {
     const assets = await api(apiBase + '/releases/' + release.id + '/assets?per_page=100')

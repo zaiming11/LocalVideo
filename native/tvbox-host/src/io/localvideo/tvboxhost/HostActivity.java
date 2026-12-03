@@ -23,7 +23,7 @@ public class HostActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         TextView view = new TextView(this);
         view.setTextSize(22); view.setPadding(32, 48, 32, 32);
-        view.setText("本地影库 · 安卓引擎\n\n由 Windows 桌面程序连接。\n插件的登录或授权窗口会在这里显示。\n\n关闭引擎前请先停止在线播放。");
+        view.setText("映序 · 安卓引擎\n\n由 Windows 桌面程序连接。\n插件的登录或授权窗口会在这里显示。\n\n关闭引擎前请先停止在线播放。");
         setContentView(view);
         updateToken(getIntent());
         try {

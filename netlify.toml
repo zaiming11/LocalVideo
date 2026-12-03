@@ -29,6 +29,12 @@
     Access-Control-Allow-Origin = "*"
 
 [[redirects]]
+  from = "/tvbox/resources.json"
+  to = "/.netlify/functions/tvbox-catalog"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/__tvbox/*"
   to = "/.netlify/functions/tvbox/:splat"
   status = 200

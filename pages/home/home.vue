@@ -11,8 +11,8 @@
 					<image class="brand-image" src="/static/logo.png" mode="aspectFit" />
 				</view>
 				<view class="brand-copy">
-					<text class="brand-title">本地影库</text>
-					<text class="brand-sub">LOCAL CINEMA</text>
+					<text class="brand-title">映序</text>
+					<text class="brand-sub">YINGXU</text>
 				</view>
 			</view>
 		</view>
@@ -478,7 +478,7 @@
 						<view class="about-block">
 							<view class="about-mark"><AppIcon name="logo" :size="42" color="#E8FF63" /></view>
 							<view class="about-copy">
-								<text class="about-name">本地影库 <text class="about-version">v{{ updateState.currentVersion }}</text></text>
+								<text class="about-name">映序 <text class="about-version">v{{ updateState.currentVersion }}</text></text>
 								<text class="about-desc">为本地视频而生的轻量播放器。不上传、不分析、不打扰。</text>
 								<view class="about-tags">
 									<text>uni-app</text>
@@ -496,7 +496,7 @@
 				</view>
 
 				<view class="settings-footer">
-					<text>LOCAL CINEMA · MADE FOR YOUR OWN SCREEN</text>
+					<text>YINGXU · MADE FOR YOUR OWN SCREEN</text>
 				</view>
 			</template>
 		</view>
@@ -1266,7 +1266,7 @@ async function runAndroidScan() {
 		if (e?.code === 'PERMISSION_DENIED_ALWAYS') {
 			uni.showModal({
 				title: '需要视频访问权限',
-				content: '请在系统设置中允许“本地影库”访问照片和视频，然后返回重新扫描。',
+				content: '请在系统设置中允许“映序”访问照片和视频，然后返回重新扫描。',
 				confirmText: '去设置',
 				cancelText: '稍后',
 				success: (res) => {

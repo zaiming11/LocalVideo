@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
-title 本地影库 - Windows EXE 打包
+title 映序 - Windows EXE 打包
 
 rem 如 HBuilderX 安装在其他位置，请修改下面的默认插件目录。
 if not defined UNI_HBUILDERX_PLUGINS set "UNI_HBUILDERX_PLUGINS=E:\HBuilderX\plugins"
@@ -10,7 +10,7 @@ pushd "%~dp0desktop"
 if errorlevel 1 goto project_missing
 
 echo ========================================
-echo   本地影库 - Windows 64 位快速启动版打包
+echo   映序 - Windows 64 位快速启动版打包
 echo ========================================
 echo.
 
@@ -62,7 +62,7 @@ if errorlevel 1 (
 if /i "%~1"=="--check" goto checked
 echo.
 echo [2/3] 生成统一图标、编译页面并封装独立 Windows 安装版（无需安卓环境）...
-echo 请关闭正在运行的“本地影库”，避免文件占用导致打包失败。
+echo 请关闭正在运行的“映序”，避免文件占用导致打包失败。
 echo 打包可能需要几分钟，请勿关闭此窗口。
 echo.
 call npm.cmd run pack

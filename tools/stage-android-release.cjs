@@ -12,6 +12,9 @@ fs.mkdirSync(stage, { recursive: true })
 for (const folder of ['common', 'components', 'core', 'pages', 'static']) {
   fs.cpSync(path.join(root, folder), path.join(stage, folder), { recursive: true, filter: source => !source.split(path.sep).includes('armeabi-v7a') })
 }
+// The resource picker imports this shared catalog as its offline default.
+fs.mkdirSync(path.join(stage, 'netlify'), { recursive: true })
+fs.copyFileSync(path.join(root, 'netlify/tvbox-resources.json'), path.join(stage, 'netlify/tvbox-resources.json'))
 for (const name of ['App.vue', 'main.js', 'index.html', 'manifest.json', 'pages.json', 'uni.scss', 'uni.promisify.adaptor.js']) fs.copyFileSync(path.join(root, name), path.join(stage, name))
 fs.writeFileSync(path.join(stage, 'vite.config.js'), "import { defineConfig } from 'vite'\nimport uni from '@dcloudio/vite-plugin-uni'\nexport default defineConfig({ plugins: [uni()] })\n")
 manifest['app-plus'].distribute.android.abiFilters = ['arm64-v8a']

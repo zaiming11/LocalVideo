@@ -17,12 +17,17 @@
 使用 Node.js 22.13+，本机需要已安装的 HBuilderX Vue 3 编译插件。默认插件路径为 `E:/HBuilderX/plugins`，其他位置通过 `UNI_HBUILDERX_PLUGINS` 指定。
 
 ```powershell
+npm.cmd ci
 node tools/build-netlify.cjs
 netlify login
 netlify deploy --site e689e3e5-508c-40da-a3ef-cf4a189a6538 --no-build --prod
 ```
 
 `netlify.toml` 指定发布目录 `unpackage/dist/netlify`、函数目录和路由。构建脚本每次只清理此生成目录，排除 Android/VLC 原生资源；Netlify 构建专用插件将本机预览片单替换为空列表。本地开发和桌面构建仍沿用原来的配置。
+
+## TVBox 资源配置
+
+资源清单保存在当前站点的 Netlify Blobs，随网页读取接口公开提供。更新清单不需要重新部署网页，也不会更改安装包或版本清单。请按 [TVBox 资源更新说明](tvbox-resource-catalog.md) 操作。
 
 ## Windows / Android 应用更新
 
@@ -46,7 +51,7 @@ Android 同时提供固定直链 [LocalVideo.apk](https://localcinema-zaiming11.
 
 - `/__tvbox/request`：读取公共 HTTP/HTTPS 配置和影视接口，保留已有请求头规则、重定向和短暂断线重试。
 - `/__tvbox/media/*`：转发封面及媒体，保留 Range/HEAD、HLS 分片与密钥重写，并返回流式响应。
-- 云端始终禁止访问本机和内网；不接受来自其他网站的浏览器请求。配置、播放记录、用户导入内容和解锁状态仍只保存在访问者自己的浏览器中。
+- 云端始终禁止访问本机和内网；不接受来自其他网站的浏览器请求。配置、播放记录和用户导入内容仍只保存在访问者自己的浏览器中。
 
 Netlify Functions 的运行时长、响应体大小和站点带宽额度仍适用。长视频与直播的实际可播性还取决于源站和浏览器解码能力；配置有效性检查不等于所有频道能播放。
 

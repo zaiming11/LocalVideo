@@ -79,7 +79,7 @@ document.addEventListener('keydown',event => {
   reveal()
 })
 window.vlc.onState(update => {
-  state = {...state,...update}; $('title').textContent = state.title || '本地影库 · LibVLC'
+  state = {...state,...update}; $('title').textContent = state.title || '映序 · LibVLC'
   $('play').textContent = state.paused ? '播放':'暂停'; $('duration').textContent = state.live ? '直播' : clock(state.duration);$('seek').disabled=locked||!!state.live
   if (!dragging) { $('current').textContent = clock(state.currentTime); $('seek').value = state.duration>0 ? Math.round(state.currentTime/state.duration*10000):0 }
   $('volume').value = Math.round((state.volume ?? 1)*100); $('mute').textContent = state.muted ? '取消静音':'静音'; $('rate').value = state.rate || 1
